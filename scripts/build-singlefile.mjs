@@ -123,6 +123,20 @@ ${styles}
         overflow: auto;
         white-space: pre-wrap;
       }
+      #storage-note {
+        position: fixed;
+        z-index: 1;
+        right: 0.5rem;
+        bottom: 0.5rem;
+        margin: 0;
+        padding: 0.4rem 0.6rem;
+        background: #111e;
+        color: #fff;
+        font: 12px system-ui, sans-serif;
+      }
+      #storage-note[hidden] {
+        display: none;
+      }
     </style>
   </head>
   <body>
@@ -133,6 +147,7 @@ ${styles}
         <progress id="loading-progress"></progress>
       </div>
     </section>
+    <p id="storage-note" hidden>Local-file mode: game data and saves last only for this tab.</p>
     <details class="license">
       <summary>Butterscotch runtime license</summary>
       <pre>${escapeHtml(license)}</pre>

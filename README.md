@@ -9,7 +9,9 @@ Open `index.html` from a local web server to play the game.
 Run `node scripts/build-singlefile.mjs` to generate `singlefile.html`. You can
 open or drag that file into a Chromium-based browser. It embeds the runtime,
 WebAssembly engine, styling, license, manifest, and compressed game data, so it
-works offline. Game data is verified in browser storage on later visits.
+works offline. On secure origins, game data and saves are stored in browser
+storage. When opened directly from a local file, the browser may block that
+storage, so game data and saves stay in memory for that tab only.
 
 The generated HTML is about 150 MB and is published as a release asset:
 [Download the standalone game](https://github.com/ytsodacan/scampton/releases/download/standalone-html/singlefile.html).
