@@ -185,22 +185,44 @@ async function supportsOpfs() {
 }
 
 function installInput(module) {
-  const pressedKeys = new Set();
+  const activeSources = new Map();
+  const sourceKeys = new Map();
+  const pressKey = (keyCode, source) => {
+    let sources = activeSources.get(keyCode);
+    if (!sources) {
+      sources = new Set();
+      activeSources.set(keyCode, sources);
+      module._onKeyDown(keyCode);
+    }
+    if (!sources.has(source)) {
+      sources.add(source);
+      sourceKeys.set(source, keyCode);
+    }
+  };
+  const releaseSource = (source) => {
+    const keyCode = sourceKeys.get(source);
+    if (keyCode === undefined) return;
+    sourceKeys.delete(source);
+    const sources = activeSources.get(keyCode);
+    sources.delete(source);
+    if (sources.size === 0) {
+      activeSources.delete(keyCode);
+      module._onKeyUp(keyCode);
+    }
+  };
   const keyHandler = (event, down) => {
     if (event.repeat && down) return;
     event.preventDefault();
-    if (down) {
-      pressedKeys.add(event.keyCode);
-      module._onKeyDown(event.keyCode);
-    } else if (pressedKeys.delete(event.keyCode)) {
-      module._onKeyUp(event.keyCode);
-    }
+    const source = `keyboard:${event.keyCode}`;
+    if (down) pressKey(event.keyCode, source);
+    else releaseSource(source);
   };
   const releasePressedKeys = () => {
-    for (const keyCode of pressedKeys) {
+    for (const keyCode of activeSources.keys()) {
       module._onKeyUp(keyCode);
     }
-    pressedKeys.clear();
+    activeSources.clear();
+    sourceKeys.clear();
   };
 
   canvas.addEventListener("keydown", (event) => keyHandler(event, true));
@@ -208,6 +230,29 @@ function installInput(module) {
   window.addEventListener("blur", releasePressedKeys);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) releasePressedKeys();
+  });
+  document.querySelectorAll("#touch-controls [data-keycodes]").forEach((button) => {
+    const keyCodes = button.dataset.keycodes.split(",").map(Number);
+    button.addEventListener("pointerdown", (event) => {
+      event.preventDefault();
+      button.setPointerCapture(event.pointerId);
+      button.classList.add("is-pressed");
+      canvas.focus();
+      for (const keyCode of keyCodes) {
+        pressKey(keyCode, `pointer:${event.pointerId}:${keyCode}`);
+      }
+    });
+    const releaseButton = (event) => {
+      event.preventDefault();
+      button.classList.remove("is-pressed");
+      for (const keyCode of keyCodes) {
+        releaseSource(`pointer:${event.pointerId}:${keyCode}`);
+      }
+    };
+    button.addEventListener("pointerup", releaseButton);
+    button.addEventListener("pointercancel", releaseButton);
+    button.addEventListener("lostpointercapture", releaseButton);
+    button.addEventListener("contextmenu", (event) => event.preventDefault());
   });
   canvas.addEventListener("pointerdown", (event) => {
     canvas.focus();
@@ -220,6 +265,12 @@ function installInput(module) {
     const x = ((event.clientX - rect.left) / rect.width) * canvas.width;
     const y = ((event.clientY - rect.top) / rect.height) * canvas.height;
     module._onMouseMove(x, y);
+  });
+}
+
+if (location.protocol === "https:" && "serviceWorker" in navigator) {
+  void navigator.serviceWorker.register("./sw.js").catch((error) => {
+    console.warn("Could not register the offline app shell:", error);
   });
 }
 
@@ -255,7 +306,7 @@ async function startGame() {
     }
     installInput(module);
 
-    setStatus("Starting game… Click the game screen to focus keyboard controls.");
+    setStatus("Starting game… Use touch controls or a keyboard.");
     const runnerArgs = ["--speed", "1.0", gamePath];
     const argumentPointers = runnerArgs.map((argument) => module.stringToNewUTF8(argument));
     const argvPointer = module._malloc(argumentPointers.length * 4);

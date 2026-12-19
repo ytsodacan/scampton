@@ -93,8 +93,8 @@ try {
 <html lang="en">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#111827">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#2b111c">
     <title>Scampton: The Great</title>
     <style>
 ${styles}
@@ -102,6 +102,18 @@ ${styles}
   </head>
   <body>
     <canvas id="canvas" width="640" height="480" tabindex="0" aria-label="Game"></canvas>
+    <nav id="touch-controls" aria-label="Touch controls">
+      <div class="dpad" aria-label="Movement">
+        <button type="button" class="control-up" data-keycodes="38,87" aria-label="Move up">▲</button>
+        <button type="button" class="control-left" data-keycodes="37,65" aria-label="Move left">◀</button>
+        <button type="button" class="control-down" data-keycodes="40,83" aria-label="Move down">▼</button>
+        <button type="button" class="control-right" data-keycodes="39,68" aria-label="Move right">▶</button>
+      </div>
+      <div class="action-buttons" aria-label="Actions">
+        <button type="button" data-keycodes="13" aria-label="Enter">B</button>
+        <button type="button" data-keycodes="32" aria-label="Space">A</button>
+      </div>
+    </nav>
     <section id="loading-overlay" role="status" aria-live="polite">
       <div class="loading-box">
         <p id="loading-message">Loading game…</p>

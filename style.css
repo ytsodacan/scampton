@@ -10,6 +10,9 @@ body {
   margin: 0;
   overflow: hidden;
   background: #000;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 canvas {
@@ -23,6 +26,77 @@ canvas {
   image-rendering: pixelated;
   outline: none;
   touch-action: none;
+}
+
+#touch-controls {
+  display: none;
+}
+
+#touch-controls button {
+  display: grid;
+  place-items: center;
+  width: clamp(3.1rem, 11vw, 4.4rem);
+  height: clamp(3.1rem, 11vw, 4.4rem);
+  padding: 0;
+  border: 1px solid #ffffff66;
+  border-radius: 1rem;
+  background: #2b111ccc;
+  color: #fff;
+  font: 700 1.4rem / 1 system-ui, sans-serif;
+  box-shadow: 0 0.2rem 0.7rem #0008;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+#touch-controls button:active,
+#touch-controls button.is-pressed {
+  background: #e85ca8;
+  transform: scale(0.94);
+}
+
+.dpad {
+  position: fixed;
+  left: max(1rem, env(safe-area-inset-left));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template: repeat(2, auto) / repeat(3, auto);
+  gap: 0.35rem;
+}
+
+.control-up {
+  grid-area: 1 / 2;
+}
+
+.control-left {
+  grid-area: 2 / 1;
+}
+
+.control-down {
+  grid-area: 2 / 2;
+}
+
+.control-right {
+  grid-area: 2 / 3;
+}
+
+.action-buttons {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1.35rem, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: flex-end;
+  gap: 0.65rem;
+}
+
+.action-buttons button:first-child {
+  margin-bottom: 1.4rem;
+}
+
+@media (pointer: coarse), (max-width: 700px) {
+  #touch-controls {
+    display: block;
+  }
 }
 
 #loading-overlay {
