@@ -14,16 +14,15 @@
   </head>
   <body>
     <canvas id="canvas" width="640" height="480" tabindex="0" aria-label="Game"></canvas>
-    <nav id="touch-controls" aria-label="Touch controls">
-      <div class="dpad" aria-label="Movement">
-        <button type="button" class="control-up" data-keycodes="38,87" aria-label="Move up">▲</button>
-        <button type="button" class="control-left" data-keycodes="37,65" aria-label="Move left">◀</button>
-        <button type="button" class="control-down" data-keycodes="40,83" aria-label="Move down">▼</button>
-        <button type="button" class="control-right" data-keycodes="39,68" aria-label="Move right">▶</button>
+    <nav id="mobile-controls" aria-label="Touch controls">
+      <div id="joystick-zone" aria-label="Directional joystick">
+        <div class="joystick-base" aria-hidden="true"></div>
+        <div class="joystick-thumb" aria-hidden="true"></div>
       </div>
-      <div class="action-buttons" aria-label="Actions">
-        <button type="button" data-keycodes="13" aria-label="Enter">B</button>
-        <button type="button" data-keycodes="32" aria-label="Space">A</button>
+      <div id="button-zone" aria-label="Action buttons">
+        <button type="button" class="action-button" data-keycodes="67" aria-label="C button">C</button>
+        <button type="button" class="action-button" data-keycodes="88" aria-label="X button">X</button>
+        <button type="button" class="action-button" data-keycodes="90" aria-label="Z button">Z</button>
       </div>
     </nav>
     <section id="loading-overlay" role="status" aria-live="polite">

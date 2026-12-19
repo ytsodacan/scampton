@@ -3,7 +3,7 @@
 ## Play
 
 Open `index.html` from a local web server to play the game.
-Touchscreens have an on-screen D-pad and action buttons.
+Touchscreens have a virtual joystick and Z, X, and C action buttons.
 
 ## Install on iPhone or iPad
 
