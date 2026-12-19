@@ -251,7 +251,6 @@ async function startGame() {
         : "Downloading and verifying game data…");
       await fetchGame(await createGameFileHandle());
     } else {
-      document.querySelector("#storage-note")?.removeAttribute("hidden");
       await fetchGameIntoMemory(module.FS, gamePath);
     }
     installInput(module);
