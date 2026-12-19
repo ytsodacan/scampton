@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111827">
+    <title>Game Player</title>
+    <link rel="stylesheet" href="./style.css">
+  </head>
+  <body>
+    <canvas id="canvas" width="640" height="480" tabindex="0" aria-label="Game"></canvas>
+    <section id="loading-overlay" role="status" aria-live="polite">
+      <div class="loading-box">
+        <p id="loading-message">Loading game…</p>
+        <progress id="loading-progress"></progress>
+      </div>
+    </section>
+    <script type="module" src="./player.js"></script>
+  </body>
+</html>

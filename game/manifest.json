@@ -1,0 +1,57 @@
+{
+  "filename": "data.win",
+  "total_bytes": 149134390,
+  "chunk_bytes": 15000000,
+  "parts": [
+    {
+      "name": "data.win.part000",
+      "bytes": 15000000,
+      "sha256": "3f678ceddad14942b109623f7645c271edcecd800c537c8ed5d3753297735b31"
+    },
+    {
+      "name": "data.win.part001",
+      "bytes": 15000000,
+      "sha256": "e1779531301bb9fb241a36bdf8c300f74869fb3c0218e599d700383c65aa4eae"
+    },
+    {
+      "name": "data.win.part002",
+      "bytes": 15000000,
+      "sha256": "132d7397dcada0c56a7142350fe1148037678dc807df7e91de5fe85623d5ea3d"
+    },
+    {
+      "name": "data.win.part003",
+      "bytes": 15000000,
+      "sha256": "49145744e688fddd495d960b03e5f1220d1fd8ec0a7cee6b596ae4ffc35474c4"
+    },
+    {
+      "name": "data.win.part004",
+      "bytes": 15000000,
+      "sha256": "6a7a6d8264339135511595bf7a8554731f537cbf28560c7bcdf3dbccda683183"
+    },
+    {
+      "name": "data.win.part005",
+      "bytes": 15000000,
+      "sha256": "c4aaa7dc123efda2ab3b2b6b7aaf77534984ce3724a8a49ee4ed7df45228aeb1"
+    },
+    {
+      "name": "data.win.part006",
+      "bytes": 15000000,
+      "sha256": "69198e9bd82060b85340fb4eb32e2aac85c421b4eeab8c3d58f9838f0ac0f151"
+    },
+    {
+      "name": "data.win.part007",
+      "bytes": 15000000,
+      "sha256": "6d3aa38b2d164b4e044b851c72ddecc0fac1e2b0fd8a8d315374b1722251f79e"
+    },
+    {
+      "name": "data.win.part008",
+      "bytes": 15000000,
+      "sha256": "0676c7cb800b0d5d2e4ffa6b0989b1ba5901deee59dc59db61d8961d0ced502e"
+    },
+    {
+      "name": "data.win.part009",
+      "bytes": 14134390,
+      "sha256": "8d0c1869236e217d5eaa7453fdb2778984477768b82bd40c4efbaeb847845c8a"
+    }
+  ]
+}
