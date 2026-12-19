@@ -9,19 +9,16 @@ import { finished } from "node:stream/promises";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const read = (path) => readFile(join(root, path));
-const [runtimeBuffer, playerBuffer, stylesBuffer, licenseBuffer, manifestBuffer, wasmBuffer] =
-  await Promise.all([
-    read("butterscotch.mjs"),
-    read("player.js"),
-    read("style.css"),
-    read("BUTTERSCOTCH-LICENSE"),
-    read("game/manifest.json"),
-    read("butterscotch.wasm"),
-  ]);
+const [runtimeBuffer, playerBuffer, stylesBuffer, manifestBuffer, wasmBuffer] = await Promise.all([
+  read("butterscotch.mjs"),
+  read("player.js"),
+  read("style.css"),
+  read("game/manifest.json"),
+  read("butterscotch.wasm"),
+]);
 const runtime = runtimeBuffer.toString("utf8").trimEnd();
 const player = playerBuffer.toString("utf8");
 const styles = stylesBuffer.toString("utf8");
-const license = licenseBuffer.toString("utf8");
 const manifest = JSON.parse(manifestBuffer.toString("utf8"));
 const runtimeExport = "export default Module;";
 const websiteRuntimeImport = `const createButterscotch = window.createButterscotch
@@ -42,10 +39,6 @@ if (
   throw new Error("The game manifest is missing required fields.");
 }
 
-const escapeHtml = (text) => text
-  .replaceAll("&", "&amp;")
-  .replaceAll("<", "&lt;")
-  .replaceAll(">", "&gt;");
 const wasmBase64 = wasmBuffer.toString("base64");
 const inlineSetup = `globalThis.EMBEDDED_GAME_MANIFEST = ${JSON.stringify(manifest)};
 const decodeEmbeddedBase64 = (text) => {
@@ -105,38 +98,6 @@ try {
     <title>Scampton: The Great</title>
     <style>
 ${styles}
-      .license {
-        position: fixed;
-        z-index: 3;
-        right: 0.5rem;
-        bottom: 0.5rem;
-        max-width: min(32rem, 90vw);
-        color: #fff;
-        font: 12px system-ui, sans-serif;
-      }
-      .license details {
-        background: #111e;
-        padding: 0.5rem;
-      }
-      .license pre {
-        max-height: 60vh;
-        overflow: auto;
-        white-space: pre-wrap;
-      }
-      #storage-note {
-        position: fixed;
-        z-index: 1;
-        right: 0.5rem;
-        bottom: 0.5rem;
-        margin: 0;
-        padding: 0.4rem 0.6rem;
-        background: #111e;
-        color: #fff;
-        font: 12px system-ui, sans-serif;
-      }
-      #storage-note[hidden] {
-        display: none;
-      }
     </style>
   </head>
   <body>
@@ -147,11 +108,6 @@ ${styles}
         <progress id="loading-progress"></progress>
       </div>
     </section>
-    <p id="storage-note" hidden>Local-file mode: game data and saves last only for this tab.</p>
-    <details class="license">
-      <summary>Butterscotch runtime license</summary>
-      <pre>${escapeHtml(license)}</pre>
-    </details>
     <script type="application/octet-stream" id="embedded-wasm">
 `);
   await writeBase64(wasmBase64);
