@@ -2,18 +2,29 @@ const canvas = document.querySelector("#canvas");
 const loadingOverlay = document.querySelector("#loading-overlay");
 const loadingMessage = document.querySelector("#loading-message");
 const loadingProgress = document.querySelector("#loading-progress");
+const assetBase = window.GAME_ASSET_BASE ?? ".";
 
 const setStatus = (message) => {
   loadingMessage.textContent = message;
 };
 
-async function fetchGame(fileHandle) {
-  const manifestResponse = await fetch("./game/manifest.json", { cache: "no-store" });
-  if (!manifestResponse.ok) {
-    throw new Error(`Could not load game manifest (${manifestResponse.status}).`);
-  }
+async function matchesSha256(bytes, expected) {
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  const actualHash = [...new Uint8Array(digest)]
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+  return actualHash.toLowerCase() === expected.toLowerCase();
+}
 
-  const manifest = await manifestResponse.json();
+async function fetchGame(fileHandle) {
+  let manifest = window.EMBEDDED_GAME_MANIFEST;
+  if (!manifest) {
+    const manifestResponse = await fetch(`${assetBase}/game/manifest.json`, { cache: "no-store" });
+    if (!manifestResponse.ok) {
+      throw new Error(`Could not load game manifest (${manifestResponse.status}).`);
+    }
+    manifest = await manifestResponse.json();
+  }
   if (
     manifest.filename !== "data.win" ||
     !Number.isSafeInteger(manifest.total_bytes) ||
@@ -24,39 +35,73 @@ async function fetchGame(fileHandle) {
     throw new Error("The game manifest is missing required fields.");
   }
 
+  let manifestBytes = 0;
+  for (const [index, part] of manifest.parts.entries()) {
+    if (
+      typeof part.name !== "string" ||
+      !/^data\.win\.part\d{3,}$/.test(part.name) ||
+      !Number.isSafeInteger(part.bytes) ||
+      part.bytes <= 0 ||
+      typeof part.sha256 !== "string" ||
+      !/^[a-f0-9]{64}$/i.test(part.sha256)
+    ) {
+      throw new Error(`Invalid part entry at position ${index}.`);
+    }
+    manifestBytes += part.bytes;
+    if (!Number.isSafeInteger(manifestBytes)) {
+      throw new Error("The game manifest part sizes exceed the supported range.");
+    }
+  }
+  if (manifestBytes !== manifest.total_bytes) {
+    throw new Error("The game manifest part sizes do not match its total size.");
+  }
+
   loadingProgress.value = 0;
   loadingProgress.max = manifest.total_bytes;
+  const existingFile = await fileHandle.getFile();
+  if (existingFile.size === manifest.total_bytes) {
+    let offset = 0;
+    let cachedFileIsValid = true;
+    setStatus("Verifying saved game data…");
+    for (const [index, part] of manifest.parts.entries()) {
+      const bytes = await existingFile.slice(offset, offset + part.bytes).arrayBuffer();
+      if (bytes.byteLength !== part.bytes || !(await matchesSha256(bytes, part.sha256))) {
+        cachedFileIsValid = false;
+        break;
+      }
+      offset += part.bytes;
+      loadingProgress.value = offset;
+      setStatus(`Verifying saved game data (${Math.round((offset / manifest.total_bytes) * 100)}%)…`);
+    }
+    if (cachedFileIsValid) {
+      setStatus("Using saved game data.");
+      return;
+    }
+  }
+
+  loadingProgress.value = 0;
   let totalBytes = 0;
   const gameFile = await fileHandle.createWritable();
+  const hasEmbeddedParts = typeof window.readEmbeddedGamePart === "function";
 
   try {
     for (const [index, part] of manifest.parts.entries()) {
-      if (
-        typeof part.name !== "string" ||
-        !/^data\.win\.part\d{3,}$/.test(part.name) ||
-        !Number.isSafeInteger(part.bytes) ||
-        part.bytes <= 0 ||
-        typeof part.sha256 !== "string" ||
-        !/^[a-f0-9]{64}$/i.test(part.sha256)
-      ) {
-        throw new Error(`Invalid part entry at position ${index}.`);
+      setStatus(`${hasEmbeddedParts ? "Loading" : "Downloading"} part ${index + 1} of ${manifest.parts.length}…`);
+      let bytes;
+      if (hasEmbeddedParts) {
+        bytes = await window.readEmbeddedGamePart(part.name);
+      } else {
+        const response = await fetch(`${assetBase}/game/${encodeURIComponent(part.name)}`);
+        if (!response.ok) {
+          throw new Error(`Could not load ${part.name} (${response.status}).`);
+        }
+        bytes = await response.arrayBuffer();
       }
 
-      setStatus(`Downloading part ${index + 1} of ${manifest.parts.length}…`);
-      const response = await fetch(`./game/${encodeURIComponent(part.name)}`);
-      if (!response.ok) {
-        throw new Error(`Could not load ${part.name} (${response.status}).`);
-      }
-
-      const bytes = await response.arrayBuffer();
       if (bytes.byteLength !== part.bytes) {
         throw new Error(`${part.name} has an unexpected size.`);
       }
-      const digest = await crypto.subtle.digest("SHA-256", bytes);
-      const actualHash = [...new Uint8Array(digest)]
-        .map((byte) => byte.toString(16).padStart(2, "0"))
-        .join("");
-      if (actualHash.toLowerCase() !== part.sha256.toLowerCase()) {
+      if (!(await matchesSha256(bytes, part.sha256))) {
         throw new Error(`${part.name} failed its SHA-256 check.`);
       }
 
@@ -64,11 +109,11 @@ async function fetchGame(fileHandle) {
       await gameFile.write(chunk);
       totalBytes += chunk.byteLength;
       loadingProgress.value = totalBytes;
-      setStatus(`Downloading game data (${Math.round((totalBytes / manifest.total_bytes) * 100)}%)…`);
+      setStatus(`${hasEmbeddedParts ? "Loading" : "Downloading"} game data (${Math.round((totalBytes / manifest.total_bytes) * 100)}%)…`);
     }
 
     if (totalBytes !== manifest.total_bytes) {
-      throw new Error("The downloaded parts do not match the manifest size.");
+      throw new Error("The loaded game parts do not match the manifest size.");
     }
   } catch (error) {
     await gameFile.abort();
@@ -129,9 +174,13 @@ async function startGame() {
     loadingOverlay.hidden = false;
     loadingProgress.removeAttribute("value");
     setStatus("Starting WebAssembly runtime…");
-    const { default: createButterscotch } = await import("./butterscotch.mjs");
+    const createButterscotch = window.createButterscotch
+      ?? (await import("./butterscotch.mjs")).default;
     const module = await createButterscotch({
       canvas,
+      locateFile: (path) => path === "butterscotch.wasm" && window.EMBEDDED_WASM_URL
+        ? window.EMBEDDED_WASM_URL
+        : `${assetBase}/${path}`,
       print: (line) => console.log(line),
       printErr: (line) => console.error(line),
       onAbort: (reason) => setStatus(`Runtime stopped: ${reason}`),
@@ -142,7 +191,9 @@ async function startGame() {
       throw new Error("Could not mount browser storage for game saves.");
     }
 
-    setStatus("Downloading and verifying game data…");
+    setStatus(window.EMBEDDED_GAME_MANIFEST
+      ? "Loading and verifying embedded game data…"
+      : "Downloading and verifying game data…");
     const gamePath = "/butterscotch/games/custom/data.win";
     await fetchGame(await createGameFileHandle());
     installInput(module);
