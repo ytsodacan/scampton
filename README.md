@@ -3,7 +3,7 @@
 ## Play
 
 Open `index.html` from a local web server to play the game.
-Touchscreens have a virtual joystick and Z, X, and C action buttons.
+Touchscreens use Mollomm1's virtual joystick layout and Z/X/C button artwork.
 
 ## Install on iPhone or iPad
 

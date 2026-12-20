@@ -189,8 +189,9 @@ function installInput(module) {
   const sourceKeys = new Map();
   const joystickKeys = new Set();
   const joystickZone = document.querySelector("#joystick-zone");
-  const joystickThumb = document.querySelector(".joystick-thumb");
+  const joystickThumb = document.querySelector(".nipple.front");
   let joystickPointerId = null;
+  let joystickRadius = 0;
   const pressKey = (keyCode, source) => {
     let sources = activeSources.get(keyCode);
     if (!sources) {
@@ -229,8 +230,7 @@ function installInput(module) {
     sourceKeys.clear();
     joystickKeys.clear();
     joystickPointerId = null;
-    joystickThumb.style.left = "50%";
-    joystickThumb.style.top = "50%";
+    resetJoystick();
   };
 
   canvas.addEventListener("keydown", (event) => keyHandler(event, true));
@@ -239,23 +239,22 @@ function installInput(module) {
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) releasePressedKeys();
   });
-  document.querySelectorAll("#mobile-controls [data-keycodes]").forEach((button) => {
-    const keyCodes = button.dataset.keycodes.split(",").map(Number);
+  document.querySelectorAll("#mobile-controls [data-keycode]").forEach((button) => {
+    const keyCode = Number(button.dataset.keycode);
+    const texture = button.querySelector("img");
     button.addEventListener("pointerdown", (event) => {
       event.preventDefault();
       button.setPointerCapture(event.pointerId);
       button.classList.add("is-pressed");
+      texture.src = button.dataset.textureDown;
       canvas.focus();
-      for (const keyCode of keyCodes) {
-        pressKey(keyCode, `pointer:${event.pointerId}:${keyCode}`);
-      }
+      pressKey(keyCode, `pointer:${event.pointerId}`);
     });
     const releaseButton = (event) => {
       event.preventDefault();
       button.classList.remove("is-pressed");
-      for (const keyCode of keyCodes) {
-        releaseSource(`pointer:${event.pointerId}:${keyCode}`);
-      }
+      texture.src = button.dataset.textureUp;
+      releaseSource(`pointer:${event.pointerId}`);
     };
     button.addEventListener("pointerup", releaseButton);
     button.addEventListener("pointercancel", releaseButton);
@@ -266,24 +265,20 @@ function installInput(module) {
     const rect = joystickZone.getBoundingClientRect();
     const centerX = rect.width / 2;
     const centerY = rect.height / 2;
-    const radius = Math.min(
-      rect.width,
-      rect.height,
-      window.innerWidth * 0.24,
-      joystickZone.querySelector(".joystick-base").clientWidth * 0.8,
-    ) * 0.5;
     const deltaX = event.clientX - rect.left - centerX;
     const deltaY = event.clientY - rect.top - centerY;
     const distance = Math.hypot(deltaX, deltaY);
-    const scale = distance > radius ? radius / distance : 1;
+    const scale = distance > joystickRadius ? joystickRadius / distance : 1;
     joystickThumb.style.left = `${centerX + deltaX * scale}px`;
     joystickThumb.style.top = `${centerY + deltaY * scale}px`;
 
     const nextKeys = new Set();
-    if (deltaY < -radius * 0.3) nextKeys.add(38);
-    if (deltaY > radius * 0.3) nextKeys.add(40);
-    if (deltaX < -radius * 0.3) nextKeys.add(37);
-    if (deltaX > radius * 0.3) nextKeys.add(39);
+    const x = deltaX / joystickRadius;
+    const y = deltaY / joystickRadius;
+    if (y < -0.3) nextKeys.add(40);
+    if (y > 0.3) nextKeys.add(38);
+    if (x < -0.3) nextKeys.add(37);
+    if (x > 0.3) nextKeys.add(39);
     for (const keyCode of joystickKeys) {
       if (!nextKeys.has(keyCode)) releaseSource(`joystick:${keyCode}`);
     }
@@ -293,14 +288,24 @@ function installInput(module) {
     joystickKeys.clear();
     for (const keyCode of nextKeys) joystickKeys.add(keyCode);
   };
+  const resetJoystick = () => {
+    joystickThumb.style.left = "50%";
+    joystickThumb.style.top = "50%";
+  };
+  const sizeJoystick = () => {
+    const rect = joystickZone.getBoundingClientRect();
+    const size = Math.max(100, Math.min(rect.width, rect.height) * 0.6);
+    joystickRadius = size / 2;
+    joystickZone.style.setProperty("--joystick-size", `${size}px`);
+    resetJoystick();
+  };
   const endJoystick = (event) => {
     if (event.pointerId !== joystickPointerId) return;
     event.preventDefault();
     for (const keyCode of joystickKeys) releaseSource(`joystick:${keyCode}`);
     joystickKeys.clear();
     joystickPointerId = null;
-    joystickThumb.style.left = "50%";
-    joystickThumb.style.top = "50%";
+    resetJoystick();
   };
   joystickZone.addEventListener("pointerdown", (event) => {
     event.preventDefault();
@@ -317,6 +322,8 @@ function installInput(module) {
   joystickZone.addEventListener("pointercancel", endJoystick);
   joystickZone.addEventListener("lostpointercapture", endJoystick);
   joystickZone.addEventListener("contextmenu", (event) => event.preventDefault());
+  window.addEventListener("resize", sizeJoystick);
+  sizeJoystick();
   canvas.addEventListener("pointerdown", (event) => {
     canvas.focus();
     canvas.setPointerCapture(event.pointerId);

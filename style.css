@@ -47,24 +47,30 @@ canvas {
   touch-action: none;
 }
 
-.joystick-base,
-.joystick-thumb {
+.joystick {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: clamp(6.25rem, 24vw, 8rem);
-  aspect-ratio: 1;
-  border: 2px solid #ffffff80;
+  box-sizing: border-box;
+  width: var(--joystick-size, 120px);
+  height: var(--joystick-size, 120px);
   border-radius: 50%;
-  background: #2b111c88;
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
 
-.joystick-thumb {
-  width: clamp(3rem, 12vw, 4rem);
-  border-color: #fff;
-  background: #e85ca8cc;
+.nipple {
+  opacity: 0.7;
+}
+
+.nipple.front {
+  width: calc(var(--joystick-size, 120px) * 0.48);
+  height: calc(var(--joystick-size, 120px) * 0.48);
+  background-color: rgb(255 255 255 / 70%);
+}
+
+.nipple.back {
+  background-color: rgb(128 128 128 / 50%);
 }
 
 #button-zone {
@@ -79,20 +85,18 @@ canvas {
   justify-content: center;
   gap: clamp(0.35rem, 2vh, 1rem);
   background: #ffffff14;
-  pointer-events: none;
+  pointer-events: auto;
 }
 
 .action-button {
   display: grid;
   place-items: center;
   width: clamp(2.8rem, 12vw, 5rem);
-  aspect-ratio: 1;
+  height: clamp(2.8rem, 12vw, 5rem);
   padding: 0;
-  border: 2px solid #ffffffaa;
-  border-radius: 50%;
-  background: #2b111ccc;
-  color: #fff;
-  font: 700 clamp(1.1rem, 5vw, 1.7rem) / 1 system-ui, sans-serif;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   box-shadow: 0 0.2rem 0.7rem #0008;
   touch-action: none;
   -webkit-tap-highlight-color: transparent;
@@ -100,9 +104,18 @@ canvas {
   opacity: 0.75;
 }
 
+.action-button img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
 .action-button:active,
 .action-button.is-pressed {
-  background: #e85ca8;
   transform: scale(0.94);
   opacity: 1;
 }

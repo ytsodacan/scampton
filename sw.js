@@ -10,6 +10,12 @@ const APP_SHELL = [
   "./apple-touch-icon.png",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
+  "./control-textures/button-c-up.svg",
+  "./control-textures/button-c-down.svg",
+  "./control-textures/button-x-up.svg",
+  "./control-textures/button-x-down.svg",
+  "./control-textures/button-z-up.svg",
+  "./control-textures/button-z-down.svg",
 ];
 
 self.addEventListener("install", (event) => {

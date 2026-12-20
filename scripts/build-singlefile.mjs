@@ -9,17 +9,44 @@ import { finished } from "node:stream/promises";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const read = (path) => readFile(join(root, path));
-const [runtimeBuffer, playerBuffer, stylesBuffer, manifestBuffer, wasmBuffer] = await Promise.all([
+const [
+  runtimeBuffer,
+  playerBuffer,
+  stylesBuffer,
+  manifestBuffer,
+  wasmBuffer,
+  buttonCUp,
+  buttonCDown,
+  buttonXUp,
+  buttonXDown,
+  buttonZUp,
+  buttonZDown,
+] = await Promise.all([
   read("butterscotch.mjs"),
   read("player.js"),
   read("style.css"),
   read("game/manifest.json"),
   read("butterscotch.wasm"),
+  read("control-textures/button-c-up.svg"),
+  read("control-textures/button-c-down.svg"),
+  read("control-textures/button-x-up.svg"),
+  read("control-textures/button-x-down.svg"),
+  read("control-textures/button-z-up.svg"),
+  read("control-textures/button-z-down.svg"),
 ]);
 const runtime = runtimeBuffer.toString("utf8").trimEnd();
 const player = playerBuffer.toString("utf8");
 const styles = stylesBuffer.toString("utf8");
 const manifest = JSON.parse(manifestBuffer.toString("utf8"));
+const textureUri = (buffer) => `data:image/svg+xml;base64,${buffer.toString("base64")}`;
+const controlTextures = {
+  cUp: textureUri(buttonCUp),
+  cDown: textureUri(buttonCDown),
+  xUp: textureUri(buttonXUp),
+  xDown: textureUri(buttonXDown),
+  zUp: textureUri(buttonZUp),
+  zDown: textureUri(buttonZDown),
+};
 const runtimeExport = "export default Module;";
 const websiteRuntimeImport = `const createButterscotch = window.createButterscotch
       ?? (await import("./butterscotch.mjs")).default;`;
@@ -104,13 +131,13 @@ ${styles}
     <canvas id="canvas" width="640" height="480" tabindex="0" aria-label="Game"></canvas>
     <nav id="mobile-controls" aria-label="Touch controls">
       <div id="joystick-zone" aria-label="Directional joystick">
-        <div class="joystick-base" aria-hidden="true"></div>
-        <div class="joystick-thumb" aria-hidden="true"></div>
+        <div class="joystick nipple back" aria-hidden="true"></div>
+        <div class="joystick nipple front" aria-hidden="true"></div>
       </div>
       <div id="button-zone" aria-label="Action buttons">
-        <button type="button" class="action-button" data-keycodes="67" aria-label="C button">C</button>
-        <button type="button" class="action-button" data-keycodes="88" aria-label="X button">X</button>
-        <button type="button" class="action-button" data-keycodes="90" aria-label="Z button">Z</button>
+        <button type="button" class="action-button" data-keycode="67" data-texture-up="${controlTextures.cUp}" data-texture-down="${controlTextures.cDown}" aria-label="C button"><img src="${controlTextures.cUp}" alt=""></button>
+        <button type="button" class="action-button" data-keycode="88" data-texture-up="${controlTextures.xUp}" data-texture-down="${controlTextures.xDown}" aria-label="X button"><img src="${controlTextures.xUp}" alt=""></button>
+        <button type="button" class="action-button" data-keycode="90" data-texture-up="${controlTextures.zUp}" data-texture-down="${controlTextures.zDown}" aria-label="Z button"><img src="${controlTextures.zUp}" alt=""></button>
       </div>
     </nav>
     <section id="loading-overlay" role="status" aria-live="polite">

@@ -16,13 +16,19 @@
     <canvas id="canvas" width="640" height="480" tabindex="0" aria-label="Game"></canvas>
     <nav id="mobile-controls" aria-label="Touch controls">
       <div id="joystick-zone" aria-label="Directional joystick">
-        <div class="joystick-base" aria-hidden="true"></div>
-        <div class="joystick-thumb" aria-hidden="true"></div>
+        <div class="joystick nipple back" aria-hidden="true"></div>
+        <div class="joystick nipple front" aria-hidden="true"></div>
       </div>
       <div id="button-zone" aria-label="Action buttons">
-        <button type="button" class="action-button" data-keycodes="67" aria-label="C button">C</button>
-        <button type="button" class="action-button" data-keycodes="88" aria-label="X button">X</button>
-        <button type="button" class="action-button" data-keycodes="90" aria-label="Z button">Z</button>
+        <button type="button" class="action-button" data-keycode="67" data-texture-up="./control-textures/button-c-up.svg" data-texture-down="./control-textures/button-c-down.svg" aria-label="C button">
+          <img src="./control-textures/button-c-up.svg" alt="">
+        </button>
+        <button type="button" class="action-button" data-keycode="88" data-texture-up="./control-textures/button-x-up.svg" data-texture-down="./control-textures/button-x-down.svg" aria-label="X button">
+          <img src="./control-textures/button-x-up.svg" alt="">
+        </button>
+        <button type="button" class="action-button" data-keycode="90" data-texture-up="./control-textures/button-z-up.svg" data-texture-down="./control-textures/button-z-down.svg" aria-label="Z button">
+          <img src="./control-textures/button-z-up.svg" alt="">
+        </button>
       </div>
     </nav>
     <section id="loading-overlay" role="status" aria-live="polite">
