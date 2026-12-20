@@ -1,9 +1,9 @@
-const CACHE_NAME = "scampton-app-shell-v2";
+const CACHE_NAME = "scampton-app-shell-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./style.css?v=2",
-  "./player.js?v=2",
+  "./style.css?v=3",
+  "./player.js?v=3",
   "./butterscotch.mjs",
   "./butterscotch.wasm",
   "./manifest.webmanifest",

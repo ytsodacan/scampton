@@ -294,12 +294,11 @@ function installInput(module) {
     const deltaY = event.clientY - rect.top - centerY;
     const distance = Math.hypot(deltaX, deltaY);
     const scale = distance > joystickRadius ? joystickRadius / distance : 1;
-    joystickThumb.style.left = `${centerX + deltaX * scale}px`;
-    joystickThumb.style.top = `${centerY + deltaY * scale}px`;
+    joystickThumb.style.transform = `translate(-50%, -50%) translate3d(${deltaX * scale}px, ${deltaY * scale}px, 0)`;
 
     const nextKeys = new Set();
     const x = deltaX / joystickRadius;
-    const y = deltaY / joystickRadius;
+    const y = -deltaY / joystickRadius;
     if (y < -0.3) nextKeys.add(40);
     if (y > 0.3) nextKeys.add(38);
     if (x < -0.3) nextKeys.add(37);
@@ -314,8 +313,7 @@ function installInput(module) {
     for (const keyCode of nextKeys) joystickKeys.add(keyCode);
   };
   const resetJoystick = () => {
-    joystickThumb.style.left = "50%";
-    joystickThumb.style.top = "50%";
+    joystickThumb.style.transform = "translate(-50%, -50%)";
   };
   const sizeJoystick = () => {
     const rect = joystickZone.getBoundingClientRect();
@@ -391,7 +389,7 @@ function installInput(module) {
 }
 
 if (location.protocol === "https:" && "serviceWorker" in navigator) {
-  void navigator.serviceWorker.register("./sw.js?v=2", { updateViaCache: "none" })
+  void navigator.serviceWorker.register("./sw.js?v=3", { updateViaCache: "none" })
     .then((registration) => registration.update())
     .catch((error) => {
       console.warn("Could not update the offline app shell:", error);
