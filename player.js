@@ -242,23 +242,48 @@ function installInput(module) {
   document.querySelectorAll("#mobile-controls [data-keycode]").forEach((button) => {
     const keyCode = Number(button.dataset.keycode);
     const texture = button.querySelector("img");
+    const buttonSources = new Set();
+    const updateButton = () => {
+      button.classList.toggle("is-pressed", buttonSources.size > 0);
+      texture.src = buttonSources.size > 0 ? button.dataset.textureDown : button.dataset.textureUp;
+    };
+    const press = (source) => {
+      buttonSources.add(source);
+      updateButton();
+      canvas.focus();
+      pressKey(keyCode, source);
+    };
+    const release = (source) => {
+      buttonSources.delete(source);
+      updateButton();
+      releaseSource(source);
+    };
     button.addEventListener("pointerdown", (event) => {
       event.preventDefault();
+      press(`pointer:${event.pointerId}`);
       button.setPointerCapture(event.pointerId);
-      button.classList.add("is-pressed");
-      texture.src = button.dataset.textureDown;
-      canvas.focus();
-      pressKey(keyCode, `pointer:${event.pointerId}`);
     });
     const releaseButton = (event) => {
       event.preventDefault();
-      button.classList.remove("is-pressed");
-      texture.src = button.dataset.textureUp;
-      releaseSource(`pointer:${event.pointerId}`);
+      release(`pointer:${event.pointerId}`);
     };
     button.addEventListener("pointerup", releaseButton);
     button.addEventListener("pointercancel", releaseButton);
     button.addEventListener("lostpointercapture", releaseButton);
+    button.addEventListener("touchstart", (event) => {
+      event.preventDefault();
+      for (const touch of event.changedTouches) {
+        press(`touch:${touch.identifier}`);
+      }
+    }, { passive: false });
+    const releaseTouches = (event) => {
+      event.preventDefault();
+      for (const touch of event.changedTouches) {
+        release(`touch:${touch.identifier}`);
+      }
+    };
+    button.addEventListener("touchend", releaseTouches, { passive: false });
+    button.addEventListener("touchcancel", releaseTouches, { passive: false });
     button.addEventListener("contextmenu", (event) => event.preventDefault());
   });
   const updateJoystick = (event) => {
@@ -299,13 +324,23 @@ function installInput(module) {
     joystickZone.style.setProperty("--joystick-size", `${size}px`);
     resetJoystick();
   };
-  const endJoystick = (event) => {
-    if (event.pointerId !== joystickPointerId) return;
-    event.preventDefault();
+  const endJoystick = (pointerId) => {
+    if (pointerId !== joystickPointerId) return;
     for (const keyCode of joystickKeys) releaseSource(`joystick:${keyCode}`);
     joystickKeys.clear();
     joystickPointerId = null;
     resetJoystick();
+  };
+  const endPointerJoystick = (event) => {
+    if (event.pointerId !== joystickPointerId) return;
+    event.preventDefault();
+    endJoystick(event.pointerId);
+  };
+  const endTouchJoystick = (event) => {
+    event.preventDefault();
+    for (const touch of event.changedTouches) {
+      endJoystick(touch.identifier);
+    }
   };
   joystickZone.addEventListener("pointerdown", (event) => {
     event.preventDefault();
@@ -318,9 +353,26 @@ function installInput(module) {
   joystickZone.addEventListener("pointermove", (event) => {
     if (event.pointerId === joystickPointerId) updateJoystick(event);
   });
-  joystickZone.addEventListener("pointerup", endJoystick);
-  joystickZone.addEventListener("pointercancel", endJoystick);
-  joystickZone.addEventListener("lostpointercapture", endJoystick);
+  joystickZone.addEventListener("pointerup", endPointerJoystick);
+  joystickZone.addEventListener("pointercancel", endPointerJoystick);
+  joystickZone.addEventListener("lostpointercapture", endPointerJoystick);
+  joystickZone.addEventListener("touchstart", (event) => {
+    event.preventDefault();
+    if (joystickPointerId !== null) return;
+    const touch = event.changedTouches[0];
+    if (!touch) return;
+    joystickPointerId = touch.identifier;
+    canvas.focus();
+    updateJoystick(touch);
+  }, { passive: false });
+  joystickZone.addEventListener("touchmove", (event) => {
+    event.preventDefault();
+    for (const touch of event.changedTouches) {
+      if (touch.identifier === joystickPointerId) updateJoystick(touch);
+    }
+  }, { passive: false });
+  joystickZone.addEventListener("touchend", endTouchJoystick, { passive: false });
+  joystickZone.addEventListener("touchcancel", endTouchJoystick, { passive: false });
   joystickZone.addEventListener("contextmenu", (event) => event.preventDefault());
   window.addEventListener("resize", sizeJoystick);
   sizeJoystick();
@@ -339,9 +391,11 @@ function installInput(module) {
 }
 
 if (location.protocol === "https:" && "serviceWorker" in navigator) {
-  void navigator.serviceWorker.register("./sw.js").catch((error) => {
-    console.warn("Could not register the offline app shell:", error);
-  });
+  void navigator.serviceWorker.register("./sw.js?v=2", { updateViaCache: "none" })
+    .then((registration) => registration.update())
+    .catch((error) => {
+      console.warn("Could not update the offline app shell:", error);
+    });
 }
 
 async function startGame() {
